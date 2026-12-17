@@ -156,8 +156,20 @@ On the RX 7900 XT all training takes about 1 hour 20 minutes in total (plate det
 few minutes). Some of them were trained at the same time, so each one alone is a bit faster.
 
 In the GUI and with the camera the plate is found automatically. `--plates` in the real-time
-test means every image is already a plate close-up, so the plate search is skipped. If the
-GUI misses a plate, drag a box around it with the mouse and only that area is read.
+test means every image is already a plate close-up, so the plate search is skipped.
+
+The GUI (`python -m src.gui.app`):
+
+- Open a photo of a car or a plate close-up, or start the camera. The plates are found
+  automatically. If a plate is missed, drag a box around it and only that area is read.
+- The reading is drawn like a real Egyptian plate (digits on the left, letters on the right),
+  next to the plate cut out of the picture with a box around every character. Characters with
+  a confidence below 0.6 are orange.
+- Choose any of the four classifiers. Its test results are shown under the list.
+- Compare models reads the same plate with all four classifiers and shows the readings side by
+  side. With the camera on, it first freezes the current frame.
+- Previous and Next (or the arrow keys) open the other images of the same folder. Save result
+  saves the picture with its boxes and reading. With the camera, the FPS is shown.
 
 ## Preprocessing
 
@@ -290,12 +302,13 @@ What the results show:
   system uses), including night shots and parking garages.
 - mAP50-95 of the character detector is lower than mAP50 because the hand-drawn boxes in the
   dataset are loose, so exact box edges are hard to match. It does not hurt reading.
-- The 5 test car photos the custom CNN gets "wrong" were checked by eye. In all 5 the model reads
-  what is on the plate and the label is wrong: two labels miss digits, one calls the letter أ
-  (alif) the digit ١, one says ق (qaaf) where the plate shows ط (Taa), and one plate has the
-  letter ز (zay), which is not one of the classes, so the label leaves it out (the model reads
-  it as ر, raa). The dataset has more wrong labels like these. For example, train plate 0005
-  shows ط (Taa), but its label says ظ (Thaa).
+- The 5 test car photos the custom CNN gets "wrong" were checked by eye. In 4 of them the model
+  reads what is on the plate and the label is wrong: two labels miss digits, one calls the letter
+  أ (alif) the digit ١, and one says ق (qaaf) where the plate shows ط (Taa). In the fifth both are
+  wrong: the plate starts with the letter ز (zay), which the EALPR labels do not have, so the
+  label leaves it out, and the model reads it as ر (raa), which looks the same without its dot.
+  The dataset has more wrong labels like these. For example, train plate 0005 shows ط (Taa), but
+  its label says ظ (Thaa).
 
 All plots and tables are in `results/eda/` and `results/evaluation/`.
 
