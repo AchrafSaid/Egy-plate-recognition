@@ -95,13 +95,19 @@ class CarReader:
         self.min_plate_conf = min_plate_conf
         self.find_plates(np.zeros((480, 640, 3), np.uint8))  # warm up the GPU
 
-    def find_plates(self, image):
+    def find_plates(self, image, look_closer=True):
         """Return the plates found as a list of (x1, y1, x2, y2, confidence),
-        the most certain plate first."""
+        the most certain plate first.
+
+        look_closer: if no plate is found, search again with more detail. This is
+        for single photos. Camera frames turn it off: a new frame comes many times
+        a second anyway, and without a GPU (for example on a Mac) the second search
+        takes about 0.3 seconds, which would make the camera stutter.
+        """
         plates = self.detect_plates(image, size=640)
         # A small plate (a car far away) can get lost when a big photo is shrunk to
         # 640 pixels. If nothing was found, look again at 1280 pixels (more detail).
-        if not plates and max(image.shape[:2]) > 640:
+        if not plates and look_closer and max(image.shape[:2]) > 640:
             plates = self.detect_plates(image, size=1280)
         return plates
 
@@ -113,14 +119,15 @@ class CarReader:
                   zip(result.boxes.xyxy.cpu().numpy(), result.boxes.conf.cpu().numpy())]
         return sorted(plates, key=lambda p: -p[4])
 
-    def read(self, image, whole_image_if_no_plate=False):
+    def read(self, image, whole_image_if_no_plate=False, look_closer=True):
         """Find and read every plate in the image.
 
         whole_image_if_no_plate: if no plate is found, read the whole image as one plate
         (useful when the user opens a picture that is already a close-up of a plate).
+        look_closer: see find_plates (turn it off for camera frames).
         """
         t0 = time.perf_counter()
-        found = self.find_plates(image)
+        found = self.find_plates(image, look_closer)
         find_ms = (time.perf_counter() - t0) * 1000
 
         h, w = image.shape[:2]

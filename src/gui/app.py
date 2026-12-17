@@ -2,6 +2,8 @@
 
 Run from the project folder:
     python -m src.gui.app
+    python -m src.gui.app --camera 1    (use another webcam, for example when a
+                                         Mac picks the iPhone camera first)
 
 How to use:
   1. Choose a classifier from the list.
@@ -11,6 +13,7 @@ How to use:
   3. Or click "Start camera": plates are found in every frame.
 """
 
+import argparse
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -24,8 +27,9 @@ VIEW_W, VIEW_H = 640, 480  # size of the picture area
 
 
 class PlateApp:
-    def __init__(self, root):
+    def __init__(self, root, camera_number=0):
         self.root = root
+        self.camera_number = camera_number
         self.root.title("Egyptian License Plate Reader")
         self.readers = {}     # loaded models, kept so each loads only once
         self.camera = None
@@ -178,7 +182,7 @@ class PlateApp:
 
     def toggle_camera(self):
         if self.camera is None:
-            self.camera = cv2.VideoCapture(0)
+            self.camera = cv2.VideoCapture(self.camera_number)
             if not self.camera.isOpened():
                 self.camera = None
                 messagebox.showerror("Error", "No webcam found.")
@@ -203,7 +207,8 @@ class PlateApp:
             return
         ok, frame = self.camera.read()
         if ok:
-            result = self.get_reader().read(frame)
+            # No second, closer search for camera frames (keeps the camera smooth)
+            result = self.get_reader().read(frame, look_closer=False)
             self.show_image(draw_car_result(frame, result))
             self.show_result(result)
         self.root.after(10, self.camera_step)
@@ -253,8 +258,11 @@ class PlateApp:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Egyptian license plate reader")
+    parser.add_argument("--camera", type=int, default=0, help="webcam number (default 0)")
+    args = parser.parse_args()
     root = tk.Tk()
-    PlateApp(root)
+    PlateApp(root, camera_number=args.camera)
     root.mainloop()
 
 

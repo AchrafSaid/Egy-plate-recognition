@@ -86,6 +86,30 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 The last line should print `True AMD Radeon RX 7900 XT`. AMD cards still use the name "cuda" in PyTorch.
 Everything also runs on the CPU, only slower.
 
+### On a Mac (to test the camera)
+
+The trained models are not in git (`results/models/` is ignored), so copy the project folder
+together with `results/models/` to the Mac. These steps are for a Mac with Apple Silicon
+(M1 or newer).
+
+1. Install Python 3.12 from python.org (its macOS installer includes Tkinter for the GUI).
+2. In Terminal, go to the project folder and run:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install torch torchvision
+pip install -r requirements.txt
+python -m src.realtime.realtime_test
+```
+
+The first time, macOS asks if Terminal may use the camera. Click Allow, then run the last
+command again. If the camera was refused before, turn on Terminal in System Settings, Privacy
+and Security, Camera, then reopen Terminal. A Mac has no CUDA GPU, so everything runs on the
+CPU (about 14 FPS). If the Mac opens the iPhone camera (Continuity Camera), use `--source 1`
+in the real-time test or `--camera 1` in the GUI.
+
 ## How to run
 
 Run every command from the project folder, in this order.
@@ -121,6 +145,7 @@ python -m src.realtime.realtime_test --source data/processed/plates/test --plate
 
 # 6. GUI
 python -m src.gui.app
+python -m src.gui.app --camera 1                                       # another webcam
 ```
 
 The download comes in four parts, and a part is tried again (up to 5 times) when the
@@ -182,11 +207,13 @@ Car photos with plate boxes (EALPR, for the plate detector):
   bottom), so it looks like the plate close-ups the character models were trained on. The
   detector already draws its boxes about 2% wider and 4% taller than the plate, so the margin
   is kept small. This margin was chosen on the validation photos.
-- If no plate is found, the photo is searched once more at 1280 pixels instead of 640, because
-  a small plate (a car far away) can get lost when a big photo is shrunk. In the test video this
-  found the plate in 4 frames where it was missed. It costs about 15 ms on a frame without a
-  plate, and on the 207 test photos with their plates painted out it found a "plate" in 2 more
-  photos (10 instead of 8).
+- For a single photo (the GUI), if no plate is found, the photo is searched once more at 1280
+  pixels instead of 640, because a small plate (a car far away) can get lost when a big photo
+  is shrunk. In the 4 frames of the test video where the plate is missed at 640 pixels, it is
+  found at 1280. On the 207 test photos with their plates painted out, it found a "plate" in
+  2 more photos (10 instead of 8). Camera frames skip this second search: a new frame comes
+  many times a second anyway, and without a GPU the second search takes about 0.3 seconds,
+  which would make the camera stutter.
 
 ## Results (test set)
 
@@ -232,11 +259,14 @@ Real-time test on the RX 7900 XT with the custom CNN:
 
 | Input | Plate found | Time per frame | FPS |
 |---|---|---|---|
-| 1280 x 720 video of test car photos (like a camera) | 240 of 240 frames | 31 ms | 32 |
-| 207 test car photos of different sizes | 207 of 207 | 33 ms | 30 |
+| 1280 x 720 video of test car photos (like a camera) | 236 of 240 frames | 29 ms | 35 |
+| 207 test car photos of different sizes | 207 of 207 | 33 ms | 31 |
 | 457 plate close-ups (`--plates`, no plate search) | not needed | 15 ms | 67 |
+| The same video on the CPU only (no GPU, like a Mac) | 236 of 240 frames | 71 ms | 14 |
 
-All reach a normal camera speed of 25 to 30 FPS. The first frame of a new size is slow
+With the GPU all reach a normal camera speed of 25 to 30 FPS, and even without a GPU the system
+runs at 14 FPS, which is enough for a live demo. The 4 missed video frames are one photo of a car
+far away, so its plate is small (see Preprocessing). The first frame of a new size is slow
 (about 2 seconds) because the AMD GPU prepares its code for that size. A camera always sends the
 same size, so this happens only once.
 

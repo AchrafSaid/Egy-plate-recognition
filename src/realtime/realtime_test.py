@@ -88,7 +88,8 @@ def main():
                       "find_ms": 0.0,
                       "read_ms": plate["detect_ms"] + plate["classify_ms"]}
         else:
-            result = reader.read(frame)
+            # Like a camera: no second, closer search (see CarReader.find_plates)
+            result = reader.read(frame, look_closer=False)
 
         total_ms = (time.perf_counter() - start) * 1000
         # Smooth the FPS value so the number on screen does not jump around
