@@ -1,0 +1,39 @@
+Table shape: (23965, 7)
+
+First rows:
+                                            filename   x1   y1   x2   y2  label  split
+0  00000_jpg.rf.ba57f33afda5b033a47550130614047b.jpg  175   60  194  114   alif  train
+1  00000_jpg.rf.ba57f33afda5b033a47550130614047b.jpg  143   68  165  136   Thaa  train
+2  00000_jpg.rf.ba57f33afda5b033a47550130614047b.jpg  113   86  141  160  sheen  train
+3  00000_jpg.rf.ba57f33afda5b033a47550130614047b.jpg   74  131   87  166      0  train
+4  00000_jpg.rf.ba57f33afda5b033a47550130614047b.jpg   43  129   60  178      2  train
+
+Missing values per column:
+filename    0
+x1          0
+y1          0
+x2          0
+y2          0
+label       0
+split       0
+
+Statistics of the box corners:
+                 x1            y1            x2            y2
+count  23965.000000  23965.000000  23965.000000  23965.000000
+mean      97.524932    106.574504    119.753265    171.262299
+std       55.048760     13.469434     57.926962     14.342900
+min       -2.000000     30.000000     14.000000     89.000000
+25%       49.000000     98.000000     68.000000    163.000000
+50%       89.000000    106.000000    109.000000    172.000000
+75%      147.000000    115.000000    172.000000    180.000000
+max      203.000000    170.000000    222.000000    221.000000
+
+train: 3395 images (2720 from Roboflow, 675 added from EALPR), 3393 with labels, 2 without labels, 17836 boxes
+
+valid: 713 images (628 from Roboflow, 85 added from EALPR), 713 with labels, 0 without labels, 3708 boxes
+
+test: 457 images (372 from Roboflow, 85 added from EALPR), 457 with labels, 0 without labels, 2421 boxes
+
+Cleaning report: {'rows with missing values': 0, 'duplicate rows': 0, 'boxes with zero size': 0}
+
+Number of classes: 38, unknown labels: none

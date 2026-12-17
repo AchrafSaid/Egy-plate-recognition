@@ -1,0 +1,19 @@
+# Python 3.12
+#
+# Install PyTorch first, then this file. See README.md, section "Setup".
+#
+# AMD GPU (RX 7900 XT, ROCm build for Windows):
+#   pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-gfx1100]==2.15.0+rocm10.2.0" "torchvision[device-gfx1100]==0.29.2+rocm10.2.0"
+# NVIDIA GPU or CPU only:
+#   pip install torch torchvision
+
+pandas==3.1.2
+numpy==2.5.3
+matplotlib==3.11.2
+seaborn==0.13.2
+scikit-learn==1.10.0
+threadpoolctl==3.8.0
+opencv-python==5.1.0.95
+pillow==12.3.0
+joblib==1.6.0
+ultralytics==8.4.244

@@ -1,0 +1,5 @@
+model,plate found,plates fully correct,character error rate,ms per photo (median)
+"PCA + KNN (prebuilt, scikit-learn)",1.0,0.8854166666666666,0.039651837524177946,30.201850000594277
+"ResNet18 (prebuilt, ImageNet pretrained)",1.0,0.96875,0.010638297872340425,33.035600000403065
+"PCA + KNN (custom, from scratch)",1.0,0.8802083333333334,0.0425531914893617,31.13225000015518
+"Custom CNN (custom, trained from zero)",1.0,0.9739583333333334,0.008704061895551257,29.850849999093043

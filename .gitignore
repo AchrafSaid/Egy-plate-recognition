@@ -10,7 +10,19 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
-# Training outputs
-runs/
+# Trained weights (rebuilt by the training scripts)
 *.pt
 *.onnx
+
+# Generated data (rebuilt by the preprocessing scripts)
+data/processed/*
+!data/processed/.gitkeep
+
+# EALPR dataset, about 280 MB, no license stated (get it with src.preprocessing.download_ealpr)
+data/ealpr/
+
+# Large or temporary training outputs. Plots and tables in results/ are kept.
+results/models/
+results/yolo_runs/
+results/*_log.txt
+results/realtime/snapshot_*.png

@@ -1,0 +1,25 @@
+1. Character classifiers (test set, true boxes)
+                                   model  accuracy  precision (macro)  recall (macro)  F1 (macro)  ms per character  size (MB)
+      PCA + KNN (prebuilt, scikit-learn)    0.9252             0.8895          0.8808      0.8834            2.2580     4.1093
+ResNet18 (prebuilt, ImageNet pretrained)    0.9909             0.9922          0.9947      0.9934            4.5248    44.8634
+        PCA + KNN (custom, from scratch)    0.9257             0.8875          0.8792      0.8813            1.5376     3.7097
+  Custom CNN (custom, trained from zero)    0.9888             0.9883          0.9884      0.9882            1.7309     1.3401
+
+2. YOLO detectors (test sets)
+            detector  precision  recall  mAP50  mAP50-95
+characters on plates     0.9936  0.9967 0.9872    0.6549
+plates on car photos     0.9934  0.9906 0.9997    0.8775
+
+3. Plate reading on test plate close-ups (detector + classifier)
+                                   model  plates fully correct  character error rate  ms per plate (detect + classify)  plates per second
+      PCA + KNN (prebuilt, scikit-learn)                0.7877                0.0632                           15.1552            65.9840
+ResNet18 (prebuilt, ImageNet pretrained)                0.9497                0.0132                           17.8588            55.9947
+        PCA + KNN (custom, from scratch)                0.7746                0.0657                           16.1351            61.9767
+  Custom CNN (custom, trained from zero)                0.9497                0.0140                           14.3748            69.5662
+
+4. Full system on test car photos (find the plate, then read it)
+                                   model  plate found  plates fully correct  character error rate  ms per photo (median)
+      PCA + KNN (prebuilt, scikit-learn)          1.0                0.8854                0.0397                30.2019
+ResNet18 (prebuilt, ImageNet pretrained)          1.0                0.9688                0.0106                33.0356
+        PCA + KNN (custom, from scratch)          1.0                0.8802                0.0426                31.1323
+  Custom CNN (custom, trained from zero)          1.0                0.9740                0.0087                29.8508
